@@ -13,3 +13,46 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum AccountType {
+  PERSONAL
+  ORGANIZATION
+}
+
+enum AccountStatus {
+  PENDING_REVIEW
+  PENDING_EMAIL_VERIFICATION
+  PENDING_APPROVAL_AND_VERIFICATION
+  ACTIVE
+  REJECTED
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  username String @unique
+  password String
+  accountType AccountType
+  status AccountStatus
+
+  firstName String?
+  lastName String?
+  organizationName String?
+
+  emailVerifiedAt DateTime?
+
+  emailVerifications EmailVerification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EmailVerification {
+  id Int @id @default (autoincrement())
+  token String @unique
+  userId Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation ( fields: [userId],references: [id], onDelete: Cascade )
+}
